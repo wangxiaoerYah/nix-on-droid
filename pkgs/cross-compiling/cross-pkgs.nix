@@ -17,3 +17,6 @@ let
   pkgsCross = import pkgsCross-patched args;
 in
 pkgsCross
+// {
+  patchedNixpkgs = pkgsCross-patched;
+}

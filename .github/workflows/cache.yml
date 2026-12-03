@@ -32,7 +32,9 @@ jobs:
         run: |
           nix build --impure --log-format bar-with-logs --option keep-going true \
             .#tallocStatic-${{ matrix.arch }} \
-            .#prootTermux-${{ matrix.arch }}
+            .#prootTermux-${{ matrix.arch }} \
+            .#nixpkgsCrossPatched-${{ matrix.arch }}
           nix path-info -r \
             .#tallocStatic-${{ matrix.arch }} \
-            .#prootTermux-${{ matrix.arch }} | wc -l
+            .#prootTermux-${{ matrix.arch }} \
+            .#nixpkgsCrossPatched-${{ matrix.arch }} | wc -l
