@@ -2,15 +2,14 @@
   description = "Nix-enabled environment for your Android device";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs";
+    nixpkgs.url = "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst";
 
     # for bootstrap zip ball creation and proot-termux builds, we use a fixed version of nixpkgs to ease maintanence.
-    # head of nixos-24.05 as of 2024-07-06
     # note: when updating nixpkgs-for-bootstrap, update store paths of proot-termux in modules/environment/login/default.nix
-    nixpkgs-for-bootstrap.url = "github:NixOS/nixpkgs/49ee0e94463abada1de470c9c07bfc12b36dcf40";
+    nixpkgs-for-bootstrap.url = "https://channels.nixos.org/nixos-26.11-small/nixexprs.tar.zst";
 
     home-manager = {
-      url = "github:nix-community/home-manager";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -29,14 +28,14 @@
   };
 
   outputs =
-    { self
-    , nixpkgs
-    , nixpkgs-for-bootstrap
-    , home-manager
-    , nix-formatter-pack
-    , nmd
-    , nixpkgs-docs
-    ,
+    {
+      self,
+      nixpkgs,
+      nixpkgs-for-bootstrap,
+      home-manager,
+      nix-formatter-pack,
+      nmd,
+      nixpkgs-docs,
     }:
     let
       forEachSystem = nixpkgs.lib.genAttrs [
@@ -84,15 +83,15 @@
       );
 
       lib.nixOnDroidConfiguration =
-        { pkgs
-        , modules ? [ ]
-        , extraSpecialArgs ? { }
-        , home-manager-path ? home-manager.outPath
-        , # deprecated:
-          config ? null
-        , extraModules ? null
-        , system ? null
-        , # pkgs.stdenv.hostPlatform.system is used to detect user's arch
+        {
+          pkgs,
+          modules ? [ ],
+          extraSpecialArgs ? { },
+          home-manager-path ? home-manager.outPath,
+          # deprecated:
+          config ? null,
+          extraModules ? null,
+          system ? null, # pkgs.stdenv.hostPlatform.system is used to detect user's arch
         }:
         let
           targetSystem = pkgs.stdenv.hostPlatform.system;
@@ -107,11 +106,10 @@
             "x86_64-linux"
           ])
         then
-          throw
-            (
-              "${targetSystem} is not supported; aarch64-linux / x86_64-linux "
-              + "are the only currently supported system types"
-            )
+          throw (
+            "${targetSystem} is not supported; aarch64-linux / x86_64-linux "
+            + "are the only currently supported system types"
+          )
         else
           pkgs.lib.throwIf (config != null || extraModules != null || system != null)
             ''
@@ -146,11 +144,9 @@
         let
           flattenArch =
             arch: derivationAttrset:
-            nixpkgs.lib.attrsets.mapAttrs'
-              (
-                name: drv: nixpkgs.lib.attrsets.nameValuePair (name + "-" + arch) drv
-              )
-              derivationAttrset;
+            nixpkgs.lib.attrsets.mapAttrs' (
+              name: drv: nixpkgs.lib.attrsets.nameValuePair (name + "-" + arch) drv
+            ) derivationAttrset;
           perArchCustomPkgs =
             arch:
             flattenArch arch
