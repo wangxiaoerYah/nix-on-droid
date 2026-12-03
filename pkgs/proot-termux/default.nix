@@ -1,22 +1,22 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
-{ stdenv
-, fetchurl
-, talloc
-, static ? true
-, outputBinaryName ? "proot-static"
-,
+{
+  stdenv,
+  fetchurl,
+  talloc,
+  static ? true,
+  outputBinaryName ? "proot-static",
 }:
 
-stdenv.mkDerivation {
+stdenv.mkDerivation rec {
   pname = "proot-termux";
-  version = "unstable-2026-11-24";
+  version = "v5.1.107.104";
 
   # 用 tarball 而不是 fetchFromGitHub 目录：unpack 走 tar，不调用 cp --preserve=mode，
   # 因此旧 proot（fchmodat2 bug）也能在设备上构建出修复版 proot，实现自举。
   src = fetchurl {
-    url = "https://github.com/termux/proot/archive/c0b2d098469a64a88c0a7e240b1a1dc252988cdb.tar.gz";
-    hash = "sha256-GS2k7mWo7nN2gGm6Iyxwb5eiAChk5tKeo1AkB1Upq/0=";
+    url = "https://github.com/termux/proot/archive/refs/tags/${version}.tar.gz";
+    hash = "sha256-nZ0JAdaDjE+NCSQMacQEF+WcE92Db3fBLP23Srl2Zd0=";
   };
 
   # ashmem.h is rather small, our needs are even smaller, so just define these:

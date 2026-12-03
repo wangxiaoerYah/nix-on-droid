@@ -1,10 +1,11 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
-{ callPackage
-, fetchurl
-, python3
-, pkg-config
-, wafHook
+{
+  callPackage,
+  fetchurl,
+  python3,
+  pkg-config,
+  wafHook,
 }:
 
 let
@@ -13,14 +14,18 @@ in
 
 pkgsCross.stdenv.mkDerivation rec {
   pname = "talloc";
-  version = "2.4.2";
+  version = "2.5.0";
 
   src = fetchurl {
     url = "mirror://samba/talloc/${pname}-${version}.tar.gz";
-    sha256 = "sha256-hez55GXiD5j5lQpS6aQR4UMgvFVfolfYdpe356mx2KY=";
+    hash = "sha256-kSr6I3UQrlQqdzOZjrGKErzaNatnKcji3bQ+jQ66sAc=";
   };
 
-  nativeBuildInputs = [ pkg-config python3 wafHook ];
+  nativeBuildInputs = [
+    pkg-config
+    python3
+    wafHook
+  ];
   buildInputs = [ ];
 
   wafPath = "./buildtools/bin/waf";

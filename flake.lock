@@ -3,7 +3,7 @@
     "home-manager": {
       "inputs": {
         "nixpkgs": [
-          "nixpkgs"
+          "nixpkgs-unstable"
         ]
       },
       "locked": {
@@ -24,7 +24,7 @@
     "nix-formatter-pack": {
       "inputs": {
         "nixpkgs": [
-          "nixpkgs"
+          "nixpkgs-unstable"
         ],
         "nmd": [
           "nmd"
@@ -45,7 +45,7 @@
         "type": "github"
       }
     },
-    "nixpkgs": {
+    "nixpkgs-unstable": {
       "locked": {
         "lastModified": 1796264950,
         "narHash": "sha256-k0sw4iEuVFnD5QbTKHx6BzGnWB23+zmq+K0hu0+zKAk=",
@@ -58,39 +58,10 @@
         "url": "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst"
       }
     },
-    "nixpkgs-docs": {
-      "locked": {
-        "lastModified": 1705957679,
-        "narHash": "sha256-Q8LJaVZGJ9wo33wBafvZSzapYsjOaNjP/pOnSiKVGHY=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "9a333eaa80901efe01df07eade2c16d183761fa3",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "release-23.05",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs-for-bootstrap": {
-      "locked": {
-        "lastModified": 1796250853,
-        "narHash": "sha256-f8EAFX5esdTQppmq8LUcu8xBmf47tE8g9fKONpPM3w0=",
-        "rev": "a9968d9970e0ac9b880467e26f3cd80d56090d00",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.11-small/nixos-26.11.891.a9968d9970e0/nixexprs.tar.zst"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://channels.nixos.org/nixos-26.11-small/nixexprs.tar.zst"
-      }
-    },
     "nmd": {
       "inputs": {
         "nixpkgs": [
-          "nixpkgs-docs"
+          "nixpkgs-unstable"
         ],
         "scss-reset": "scss-reset"
       },
@@ -128,9 +99,7 @@
       "inputs": {
         "home-manager": "home-manager",
         "nix-formatter-pack": "nix-formatter-pack",
-        "nixpkgs": "nixpkgs",
-        "nixpkgs-docs": "nixpkgs-docs",
-        "nixpkgs-for-bootstrap": "nixpkgs-for-bootstrap",
+        "nixpkgs-unstable": "nixpkgs-unstable",
         "nmd": "nmd"
       }
     },

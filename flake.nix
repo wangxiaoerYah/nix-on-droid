@@ -2,51 +2,46 @@
   description = "Nix-enabled environment for your Android device";
 
   inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst";
+    nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst";
 
-    # for bootstrap zip ball creation and proot-termux builds, we use a fixed version of nixpkgs to ease maintanence.
-    # note: when updating nixpkgs-for-bootstrap, update store paths of proot-termux in modules/environment/login/default.nix
-    nixpkgs-for-bootstrap.url = "https://channels.nixos.org/nixos-26.11-small/nixexprs.tar.zst";
-
+    # bootstrap/cross 用的 nixpkgs 固定在 pkgs/bootstrap-nixpkgs.nix（代码 pin，不是 input），
+    # 外部 follows/override 无法改变其 derivation，核心依赖不会因下游更新重编译。
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     nix-formatter-pack = {
       url = "github:Gerschtli/nix-formatter-pack";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
       inputs.nmd.follows = "nmd";
     };
 
-    nixpkgs-docs.url = "github:NixOS/nixpkgs/release-23.05";
-
     nmd = {
       url = "sourcehut:~rycee/nmd";
-      inputs.nixpkgs.follows = "nixpkgs-docs";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
   };
 
   outputs =
     {
       self,
-      nixpkgs,
-      nixpkgs-for-bootstrap,
+      nixpkgs-unstable,
       home-manager,
       nix-formatter-pack,
       nmd,
-      nixpkgs-docs,
     }:
     let
-      forEachSystem = nixpkgs.lib.genAttrs [
+      forEachSystem = nixpkgs-unstable.lib.genAttrs [
         "aarch64-linux"
         "x86_64-linux"
       ];
 
-      overlay = nixpkgs.lib.composeManyExtensions (import ./overlays);
+      overlay = nixpkgs-unstable.lib.composeManyExtensions (import ./overlays);
 
       formatterPackArgsFor = forEachSystem (system: {
-        inherit nixpkgs system;
+        nixpkgs = nixpkgs-unstable;
+        inherit system;
         checkFiles = [ ./. ];
 
         config.tools = {
@@ -70,7 +65,12 @@
 
         deploy = {
           type = "app";
-          program = toString (import ./scripts/deploy.nix { inherit nixpkgs system; });
+          program = toString (
+            import ./scripts/deploy.nix {
+              nixpkgs = nixpkgs-unstable;
+              inherit system;
+            }
+          );
         };
       });
 
@@ -144,8 +144,8 @@
         let
           flattenArch =
             arch: derivationAttrset:
-            nixpkgs.lib.attrsets.mapAttrs' (
-              name: drv: nixpkgs.lib.attrsets.nameValuePair (name + "-" + arch) drv
+            nixpkgs-unstable.lib.attrsets.mapAttrs' (
+              name: drv: nixpkgs-unstable.lib.attrsets.nameValuePair (name + "-" + arch) drv
             ) derivationAttrset;
           perArchCustomPkgs =
             arch:
@@ -153,11 +153,11 @@
               (import ./pkgs {
                 _nativeSystem = system; # system to cross-compile from
                 system = "${arch}-linux"; # system to cross-compile to
-                nixpkgs = nixpkgs-for-bootstrap;
+                nixpkgs = import ./pkgs/bootstrap-nixpkgs.nix;
               }).customPkgs;
         in
         {
-          nix-on-droid = nixpkgs.legacyPackages.${system}.callPackage ./nix-on-droid { };
+          nix-on-droid = nixpkgs-unstable.legacyPackages.${system}.callPackage ./nix-on-droid { };
         }
         // (perArchCustomPkgs "aarch64")
         // (perArchCustomPkgs "x86_64")

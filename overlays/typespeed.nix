@@ -2,13 +2,9 @@
 
 _self: super:
 
-let
-  nixpkgs = import ./lib/nixpkgs.nix { inherit super; };
-in
-
 {
-  typespeed = nixpkgs.typespeed.overrideAttrs (_old: {
-    patches = nixpkgs.typespeed.patches ++ [
+  typespeed = super.typespeed.overrideAttrs (_old: {
+    patches = super.typespeed.patches ++ [
       ./typespeed-no-drop-priv.patch
     ];
   });

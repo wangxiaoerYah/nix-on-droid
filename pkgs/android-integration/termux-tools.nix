@@ -1,28 +1,30 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
-{ stdenvNoCC
-, fetchFromGitHub
-, autoreconfHook
-, makeWrapper
-, gnused
-, getopt
-, termux-am
+{
+  stdenvNoCC,
+  fetchFromGitHub,
+  autoreconfHook,
+  makeWrapper,
+  gnused,
+  getopt,
+  termux-am,
 }:
 
 stdenvNoCC.mkDerivation rec {
   name = "termux-tools";
-  version = "1.42.4";
+  version = "1.48.0";
   src = fetchFromGitHub {
     owner = "termux";
     repo = "termux-tools";
     rev = "v${version}";
-    sha256 = "sha256-LkkeaEQcY8HgunBYAg3Ymn5xYPvrGqGNCZTd/NyIOKY=";
+    hash = "sha256-5Qd0N8sW/DVTz8FoGeKMpaxb1hzr1JCJXM+P1wgFHjE=";
   };
-  nativeBuildInputs = [ autoreconfHook makeWrapper ];
-  propagatedInputs = [ termux-am ];
+  nativeBuildInputs = [
+    autoreconfHook
+    makeWrapper
+  ];
+  propagatedBuildInputs = [ termux-am ];
 
-  # https://github.com/termux/termux-tools/pull/95
-  patches = [ ./termux-tools.patch ];
   postPatch = ''
     substituteInPlace scripts/termux-setup-storage.in \
       --replace @TERMUX_HOME@ /data/data/com.termux.nix/files/home/ \
@@ -37,17 +39,18 @@ stdenvNoCC.mkDerivation rec {
       --replace @TERMUX_APP_PACKAGE@ com.termux.nix
     substituteInPlace scripts/termux-reload-settings.in \
       --replace @TERMUX_APP_PACKAGE@ com.termux.nix
+    substituteInPlace scripts/termux-reset.in \
+      --replace "com.termux.termuxam.Am" "@TERMUX_APP_PACKAGE@.termuxam.Am" \
+      --replace @TERMUX_APP_PACKAGE@ com.termux.nix
     ${gnused}/bin/sed -i 's|^am |${termux-am}/bin/am |' scripts/*
 
     rm -r doc  # manpage is half misleading, pulling pandoc is not worth it
     substituteInPlace Makefile.am --replace \
-      'SUBDIRS = . scripts doc mirrors motds' \
+      'SUBDIRS = . scripts doc mirrors motds src' \
       'SUBDIRS = . scripts'
-    substituteInPlace configure.ac --replace \
-      'AC_CONFIG_FILES([Makefile scripts/Makefile doc/Makefile' \
-      'AC_CONFIG_FILES([Makefile scripts/Makefile])'
-    substituteInPlace configure.ac --replace \
-      'mirrors/Makefile motds/Makefile])' ""
+    substituteInPlace configure.ac \
+      --replace "doc/Makefile" "" \
+      --replace "mirrors/Makefile motds/Makefile " ""
   '';
 
   outputs = [
@@ -67,12 +70,13 @@ stdenvNoCC.mkDerivation rec {
     rm -d $out/etc
 
     rm $out/bin/chsh      # we offer a declarative way to change your shell
-    rm $out/bin/cmd       # doesn't work because we overlay /system/bin
+    rm -f $out/bin/cmd    # src not built; keep behaviour of not shipping Android cmd
     rm $out/bin/dalvikvm  # doesn't work because we overlay /system/bin
     rm $out/bin/df        # works without the magic
     rm $out/bin/getprop   # doesn't work because we overlay /system/bin
     rm $out/bin/logcat    # doesn't work because we overlay /system/bin
     rm $out/bin/login     # we have our own, very complex login
+    rm $out/bin/mount     # doesn't work because we overlay /system/bin
     rm $out/bin/ping      # doesn't work because we overlay /system/bin
     rm $out/bin/ping6     # doesn't work because we overlay /system/bin
     rm $out/bin/pkg       # we use Nix
@@ -80,6 +84,7 @@ stdenvNoCC.mkDerivation rec {
     rm $out/bin/settings  # doesn't work because we overlay /system/bin
     rm $out/bin/su        # doesn't work because we overlay /bin
     rm $out/bin/top       # doesn't work because we overlay /system/bin
+    rm $out/bin/umount    # doesn't work because we overlay /system/bin
 
     rm $out/bin/termux-change-repo            # we use Nix
     rm $out/bin/termux-fix-shebang            # we use Nix

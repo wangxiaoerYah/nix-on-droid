@@ -1,6 +1,10 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
-{ stdenv, fetchFromGitHub, cmake }:
+{
+  stdenv,
+  fetchFromGitHub,
+  cmake,
+}:
 
 let
   appPath = "/data/data/com.termux.nix/files/apps/com.termux.nix";
@@ -13,7 +17,7 @@ stdenv.mkDerivation rec {
     owner = "termux";
     repo = "termux-am-socket";
     rev = version;
-    sha256 = "sha256-6pCv2HMBRp8Hi56b43mQqnaFaI7y5DfhS9gScANwg2I=";
+    hash = "sha256-6pCv2HMBRp8Hi56b43mQqnaFaI7y5DfhS9gScANwg2I=";
   };
   nativeBuildInputs = [ cmake ];
   patchPhase = ''

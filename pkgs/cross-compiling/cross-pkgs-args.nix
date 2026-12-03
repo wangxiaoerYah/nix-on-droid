@@ -1,6 +1,11 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
-{ lib, config, system, targetSystem }:
+{
+  lib,
+  config,
+  system,
+  targetSystem,
+}:
 
 let
   arch = lib.strings.removeSuffix "-linux" targetSystem;
@@ -10,7 +15,8 @@ in
 
   crossSystem = {
     config = "${arch}-unknown-linux-android";
-    sdkVer = "32";
+    androidSdkVersion = "32";
+    androidNdkVersion = "27";
     libc = "bionic";
     useAndroidPrebuilt = false;
     useLLVM = true;
