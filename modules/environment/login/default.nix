@@ -96,8 +96,8 @@ in
         else
           let
             crossCompiledPaths = {
-              aarch64-linux = "/nix/store/nnzlrz6qql6pinw26pvhac6p8hknvx2v-proot-termux-static-aarch64-unknown-linux-android-unstable-2026-11-24";
-              x86_64-linux = "/nix/store/kfipf5v4sqg0243qxs89dzsl3gqvirrs-proot-termux-static-x86_64-unknown-linux-android-unstable-2026-11-24";
+              aarch64-linux = "/nix/store/zfn3xpcca9y0zcwgas4qjk3yg6zhlrcg-proot-termux-static-aarch64-unknown-linux-android-unstable-2026-11-24";
+              x86_64-linux = "/nix/store/8zcyp6rz1i21c2lkxr7fy36gs14787hm-proot-termux-static-x86_64-unknown-linux-android-unstable-2026-11-24";
             };
           in
           "${crossCompiledPaths.${targetSystem}}";
