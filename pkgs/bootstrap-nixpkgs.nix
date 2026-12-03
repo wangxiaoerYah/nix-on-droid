@@ -4,6 +4,6 @@
 # 不受任何下游 flake 更新影响，store/NAR 保持稳定。
 # 升级方式：手动改 url + sha256（一次显式决定）。
 fetchTarball {
-  url = "https://channels.nixos.org/nixos-26.11-small/nixexprs.tar.zst";
-  sha256 = "sha256-f8EAFX5esdTQppmq8LUcu8xBmf47tE8g9fKONpPM3w0=";
+  url = "https://releases.nixos.org/nixos/26.11-small/nixos-26.11.943.4691ae751d04/nixexprs.tar.zst";
+  sha256 = "sha256-JM2UHOO4esyZ0rAmxE5HeQ6EqDN3A2qFppyz6teMEE8=";
 }
