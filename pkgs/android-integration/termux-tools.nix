@@ -1,8 +1,8 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
 {
-  stdenvNoCC,
-  fetchFromGitHub,
+  stdenv,
+  fetchurl,
   autoreconfHook,
   makeWrapper,
   gnused,
@@ -10,14 +10,13 @@
   termux-am,
 }:
 
-stdenvNoCC.mkDerivation rec {
+stdenv.mkDerivation rec {
   name = "termux-tools";
   version = "1.48.0";
-  src = fetchFromGitHub {
-    owner = "termux";
-    repo = "termux-tools";
-    rev = "v${version}";
-    hash = "sha256-5Qd0N8sW/DVTz8FoGeKMpaxb1hzr1JCJXM+P1wgFHjE=";
+  # tarball 源：unpack 走 tar，旧 proot 下也能构建（fetchFromGitHub 目录会触发 fchmodat2）
+  src = fetchurl {
+    url = "https://github.com/termux/termux-tools/archive/refs/tags/v${version}.tar.gz";
+    hash = "sha256-WW8scBaOmqjxQ4JgPQcb7qAhdxN6IRRj7iF10tkbTMg=";
   };
   nativeBuildInputs = [
     autoreconfHook
@@ -76,7 +75,7 @@ stdenvNoCC.mkDerivation rec {
     rm $out/bin/getprop   # doesn't work because we overlay /system/bin
     rm $out/bin/logcat    # doesn't work because we overlay /system/bin
     rm $out/bin/login     # we have our own, very complex login
-    rm $out/bin/mount     # doesn't work because we overlay /system/bin
+    rm -f $out/bin/mount   # not installed by 1.48 bin_SCRIPTS
     rm $out/bin/ping      # doesn't work because we overlay /system/bin
     rm $out/bin/ping6     # doesn't work because we overlay /system/bin
     rm $out/bin/pkg       # we use Nix
@@ -84,7 +83,7 @@ stdenvNoCC.mkDerivation rec {
     rm $out/bin/settings  # doesn't work because we overlay /system/bin
     rm $out/bin/su        # doesn't work because we overlay /bin
     rm $out/bin/top       # doesn't work because we overlay /system/bin
-    rm $out/bin/umount    # doesn't work because we overlay /system/bin
+    rm -f $out/bin/umount  # not installed by 1.48 bin_SCRIPTS
 
     rm $out/bin/termux-change-repo            # we use Nix
     rm $out/bin/termux-fix-shebang            # we use Nix

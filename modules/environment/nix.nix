@@ -5,14 +5,18 @@
 # (Copyright (c) 2003-2022 Eelco Dolstra and the Nixpkgs/NixOS contributors,
 # licensed under MIT License as well)
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 with lib;
 
 let
   cfg = config.nix;
-  renameNixOpt = old: new:
-    (mkRenamedOptionModule [ "nix" old ] [ "nix" new ]);
+  renameNixOpt = old: new: (mkRenamedOptionModule [ "nix" old ] [ "nix" new ]);
 in
 
 {
@@ -48,58 +52,74 @@ in
       };
 
       registry = mkOption {
-        type = types.attrsOf (types.submodule (
-          let
-            referenceAttrs = with types; attrsOf (oneOf [
-              str
-              int
-              bool
-              package
-            ]);
-          in
-          { config, name, ... }:
-          {
-            options = {
-              from = mkOption {
-                type = referenceAttrs;
-                example = { type = "indirect"; id = "nixpkgs"; };
-                description = "The flake reference to be rewritten.";
+        type = types.attrsOf (
+          types.submodule (
+            let
+              referenceAttrs =
+                with types;
+                attrsOf (oneOf [
+                  str
+                  int
+                  bool
+                  package
+                ]);
+            in
+            { config, name, ... }:
+            {
+              options = {
+                from = mkOption {
+                  type = referenceAttrs;
+                  example = {
+                    type = "indirect";
+                    id = "nixpkgs";
+                  };
+                  description = "The flake reference to be rewritten.";
+                };
+                to = mkOption {
+                  type = referenceAttrs;
+                  example = {
+                    type = "github";
+                    owner = "my-org";
+                    repo = "my-nixpkgs";
+                  };
+                  description = "The flake reference <option>from</option> is rewritten to.";
+                };
+                flake = mkOption {
+                  type = types.nullOr types.attrs;
+                  default = null;
+                  example = literalExpression "nixpkgs";
+                  description = ''
+                    The flake input <option>from</option> is rewritten to.
+                  '';
+                };
+                exact = mkOption {
+                  type = types.bool;
+                  default = true;
+                  description = ''
+                    Whether the <option>from</option> reference needs to match exactly. If set,
+                    a <option>from</option> reference like <literal>nixpkgs</literal> does not
+                    match with a reference like <literal>nixpkgs/nixos-20.03</literal>.
+                  '';
+                };
               };
-              to = mkOption {
-                type = referenceAttrs;
-                example = { type = "github"; owner = "my-org"; repo = "my-nixpkgs"; };
-                description = "The flake reference <option>from</option> is rewritten to.";
+              config = {
+                from = mkDefault {
+                  type = "indirect";
+                  id = name;
+                };
+                to = mkIf (config.flake != null) (
+                  mkDefault {
+                    type = "path";
+                    path = config.flake.outPath;
+                  }
+                  // filterAttrs (
+                    n: _: n == "lastModified" || n == "rev" || n == "revCount" || n == "narHash"
+                  ) config.flake
+                );
               };
-              flake = mkOption {
-                type = types.nullOr types.attrs;
-                default = null;
-                example = literalExpression "nixpkgs";
-                description = ''
-                  The flake input <option>from</option> is rewritten to.
-                '';
-              };
-              exact = mkOption {
-                type = types.bool;
-                default = true;
-                description = ''
-                  Whether the <option>from</option> reference needs to match exactly. If set,
-                  a <option>from</option> reference like <literal>nixpkgs</literal> does not
-                  match with a reference like <literal>nixpkgs/nixos-20.03</literal>.
-                '';
-              };
-            };
-            config = {
-              from = mkDefault { type = "indirect"; id = name; };
-              to = mkIf (config.flake != null) (mkDefault
-                {
-                  type = "path";
-                  path = config.flake.outPath;
-                } // filterAttrs
-                (n: _: n == "lastModified" || n == "rev" || n == "revCount" || n == "narHash")
-                config.flake);
-            };
-          }
-        ));
+            }
+          )
+        );
         default = { };
         description = "A system-wide flake registry.";
       };
@@ -132,7 +152,6 @@ in
 
   };
 
-
   ###### implementation
 
   config = mkMerge [
@@ -153,12 +172,12 @@ in
 
       nix = {
         substituters = [
+          "https://pfm.cachix.org"
           "https://cache.nixos.org"
-          "https://nix-on-droid.cachix.org"
         ];
         trustedPublicKeys = [
+          "pfm.cachix.org-1:jYem5NswQfLRYG5c4DH0maNNPAExcDqhMWdQah4gTRI="
           "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-          "nix-on-droid.cachix.org-1:56snoMJTXmDRC1Ei24CmKoUqvHJ9XCp+nidK7qkMQrU="
         ];
       };
     }

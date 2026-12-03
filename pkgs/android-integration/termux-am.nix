@@ -2,7 +2,7 @@
 
 {
   stdenv,
-  fetchFromGitHub,
+  fetchurl,
   cmake,
 }:
 
@@ -13,11 +13,10 @@ in
 stdenv.mkDerivation rec {
   name = "termux-am";
   version = "1.5.0";
-  src = fetchFromGitHub {
-    owner = "termux";
-    repo = "termux-am-socket";
-    rev = version;
-    hash = "sha256-6pCv2HMBRp8Hi56b43mQqnaFaI7y5DfhS9gScANwg2I=";
+  # tarball 源：unpack 走 tar，旧 proot 下也能构建（fetchFromGitHub 目录会触发 fchmodat2）
+  src = fetchurl {
+    url = "https://github.com/termux/termux-am-socket/archive/refs/tags/${version}.tar.gz";
+    hash = "sha256-UXUCPH/WdUkkUactBrdcdy8ldoW2n+EXInuuWl5vVJQ=";
   };
   nativeBuildInputs = [ cmake ];
   patchPhase = ''

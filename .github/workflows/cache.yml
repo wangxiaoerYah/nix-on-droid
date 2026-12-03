@@ -1,0 +1,38 @@
+name: Cache core
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  cache:
+    strategy:
+      matrix:
+        include:
+          - system: aarch64-linux
+            arch: aarch64
+            runner: ubuntu-26.04-arm
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        # devenv 文档的 multi-command 写法：整段 run 在同一个 bash 里执行
+        shell: bash -e {0}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: cachix/install-nix-action@v31
+
+      # 需要仓库 secret: CACHIX_AUTH_TOKEN（pfm cache 的 push token）
+      - uses: cachix/cachix-action@v17
+        with:
+          name: pfm
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Build core cache targets
+        run: |
+          nix build --impure --log-format bar-with-logs --option keep-going true \
+            .#tallocStatic-${{ matrix.arch }} \
+            .#prootTermux-${{ matrix.arch }}
+          nix path-info -r \
+            .#tallocStatic-${{ matrix.arch }} \
+            .#prootTermux-${{ matrix.arch }} | wc -l
