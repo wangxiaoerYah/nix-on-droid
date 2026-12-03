@@ -1,17 +1,17 @@
-{
-  self,
-  home-manager,
+{ self
+, home-manager
+,
 }:
 
-{
-  pkgs,
-  modules ? [ ],
-  extraSpecialArgs ? { },
-  home-manager-path ? home-manager.outPath,
-  # deprecated:
-  config ? null,
-  extraModules ? null,
-  system ? null, # pkgs.stdenv.hostPlatform.system is used to detect user's arch
+{ pkgs
+, modules ? [ ]
+, extraSpecialArgs ? { }
+, home-manager-path ? home-manager.outPath
+, # deprecated:
+  config ? null
+, extraModules ? null
+, system ? null
+, # pkgs.stdenv.hostPlatform.system is used to detect user's arch
 }:
 let
   targetSystem = pkgs.stdenv.hostPlatform.system;
@@ -26,10 +26,11 @@ if
     "x86_64-linux"
   ])
 then
-  throw (
-    "${targetSystem} is not supported; aarch64-linux / x86_64-linux "
-    + "are the only currently supported system types"
-  )
+  throw
+    (
+      "${targetSystem} is not supported; aarch64-linux / x86_64-linux "
+        + "are the only currently supported system types"
+    )
 else
   pkgs.lib.throwIf (config != null || extraModules != null || system != null)
     ''
