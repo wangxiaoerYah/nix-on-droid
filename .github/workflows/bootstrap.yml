@@ -16,19 +16,20 @@ jobs:
 
       - name: Build bootstrap zips
         run: |
-          nix --impure --log-format bar-with-logs --option keep-going true \
-            build .#bootstrapZip-aarch64 --out-link bootstrap-aarch64
-          nix --impure --log-format bar-with-logs --option keep-going true \
-            build .#bootstrapZip-x86_64 --out-link bootstrap-x86_64
+          nix --log-format bar-with-logs --option keep-going true --show-trace \
+            build .#bootstrapZip-aarch64 --out-link bootstrap-aarch64 --impure
+          nix --log-format bar-with-logs --option keep-going true --show-trace \
+            build .#bootstrapZip-x86_64 --out-link bootstrap-x86_64 --impure
 
       - name: Build proot-static and export closures
         run: |
-          nix --impure --log-format bar-with-logs --option keep-going true \
-            build .#prootTermux-aarch64 --out-link proot-aarch64
-          nix --impure --log-format bar-with-logs --option keep-going true \
-            build .#prootTermux-x86_64 --out-link proot-x86_64
+          nix --log-format bar-with-logs --option keep-going true --show-trace \
+            build .#prootTermux-aarch64 --out-link proot-aarch64 --impure
+          nix --log-format bar-with-logs --option keep-going true --show-trace \
+            build .#prootTermux-x86_64 --out-link proot-x86_64 --impure
           nix-store --export $(nix-store -qR $(readlink -f proot-aarch64) $(readlink -f proot-x86_64)) \
             > proot-closure.nar
+          sha256sum proot-closure.nar
 
       - name: Upload bootstrap zips
         uses: actions/upload-artifact@v4
