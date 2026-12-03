@@ -72,6 +72,10 @@ function link() {
     for name in $(find "${new_etc}/" -type l | sed -e "s,^${new_etc}/,,"); do
         local target="${etc}/${name}"
 
+        if [[ -L "${target}" && "$(readlink "${target}")" == "${static}/${name}" ]]; then
+            continue
+        fi
+
         mkdir $VERBOSE_ARG -p "$(dirname "${target}")"
 
         if [[ -e "${target}" ]] && ! is_static "${target}"; then

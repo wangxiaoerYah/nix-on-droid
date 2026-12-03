@@ -34,6 +34,12 @@ with lib;
         default = [ ];
         description = "Extra options passed to proot, e.g., extra bind mounts.";
       };
+
+      prootSysvipc = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Whether to pass --sysvipc to proot.";
+      };
     };
 
   };

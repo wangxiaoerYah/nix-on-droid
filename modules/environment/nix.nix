@@ -5,11 +5,10 @@
 # (Copyright (c) 2003-2022 Eelco Dolstra and the Nixpkgs/NixOS contributors,
 # licensed under MIT License as well)
 
-{
-  config,
-  lib,
-  pkgs,
-  ...
+{ config
+, lib
+, pkgs
+, ...
 }:
 
 with lib;
@@ -108,13 +107,16 @@ in
                   id = name;
                 };
                 to = mkIf (config.flake != null) (
-                  mkDefault {
-                    type = "path";
-                    path = config.flake.outPath;
-                  }
-                  // filterAttrs (
-                    n: _: n == "lastModified" || n == "rev" || n == "revCount" || n == "narHash"
-                  ) config.flake
+                  mkDefault
+                    {
+                      type = "path";
+                      path = config.flake.outPath;
+                    }
+                  // filterAttrs
+                    (
+                      n: _: n == "lastModified" || n == "rev" || n == "revCount" || n == "narHash"
+                    )
+                    config.flake
                 );
               };
             }
@@ -148,6 +150,56 @@ in
         default = "";
         description = "Extra config to be appended to <filename>/etc/nix/nix.conf</filename>.";
       };
+
+      useXdgBaseDirectories = mkOption {
+        type = types.bool;
+        default = false;
+        description = ''
+          Whether to enable Nix's XDG Base Directory support
+          (<literal>use-xdg-base-directories = true</literal> in
+          <filename>nix.conf</filename>).
+        '';
+      };
+
+      profileDir = mkOption {
+        type = types.str;
+        readOnly = true;
+        internal = true;
+        default =
+          if cfg.useXdgBaseDirectories then
+            "${config.user.home}/.local/state/nix/profile"
+          else
+            "${config.user.home}/.nix-profile";
+        description = "Path to the active Nix user profile directory.";
+      };
+
+      defexprDir = mkOption {
+        type = types.str;
+        readOnly = true;
+        internal = true;
+        default =
+          if cfg.useXdgBaseDirectories then
+            "${config.user.home}/.local/state/nix/defexpr"
+          else
+            "${config.user.home}/.nix-defexpr";
+        description = "Path to the active Nix defexpr directory.";
+      };
+
+      cores = mkOption {
+        type = types.nullOr types.int;
+        default = null;
+        description = ''
+          Maximum number of CPU cores to use for building a single derivation.
+        '';
+      };
+
+      maxJobs = mkOption {
+        type = types.nullOr (types.either types.int types.str);
+        default = null;
+        description = ''
+          Maximum number of build jobs that Nix will perform in parallel.
+        '';
+      };
     };
 
   };
@@ -157,12 +209,20 @@ in
   config = mkMerge [
     {
       environment.etc = {
-        "nix/nix.conf".text = ''
-          sandbox = false
-          substituters = ${concatStringsSep " " cfg.substituters}
-          trusted-public-keys = ${concatStringsSep " " cfg.trustedPublicKeys}
-          ${cfg.extraOptions}
-        '';
+        "nix/nix.conf".text =
+          concatStringsSep "\n"
+            (
+              [
+                "sandbox = false"
+                "substituters = ${concatStringsSep " " cfg.substituters}"
+                "trusted-public-keys = ${concatStringsSep " " cfg.trustedPublicKeys}"
+              ]
+              ++ optional cfg.useXdgBaseDirectories "use-xdg-base-directories = true"
+              ++ optional (cfg.cores != null) "cores = ${toString cfg.cores}"
+              ++ optional (cfg.maxJobs != null) "max-jobs = ${toString cfg.maxJobs}"
+              ++ optional (cfg.extraOptions != "") cfg.extraOptions
+            )
+          + "\n";
 
         "nix/registry.json".text = builtins.toJSON {
           version = 2;
@@ -172,12 +232,12 @@ in
 
       nix = {
         substituters = [
-          "https://pfm.cachix.org"
           "https://cache.nixos.org"
+          "https://pfm.cachix.org"
         ];
         trustedPublicKeys = [
-          "pfm.cachix.org-1:jYem5NswQfLRYG5c4DH0maNNPAExcDqhMWdQah4gTRI="
           "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+          "pfm.cachix.org-1:jYem5NswQfLRYG5c4DH0maNNPAExcDqhMWdQah4gTRI="
         ];
       };
     }

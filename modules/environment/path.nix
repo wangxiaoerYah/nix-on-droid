@@ -44,7 +44,19 @@ in
   config = {
 
     build.activation.installPackages = ''
-      if [[ -e "${config.user.home}/.nix-profile/manifest.json" ]]; then
+      _nod_has_manifest=0
+      for _nod_profile_dir in \
+        "${config.nix.profileDir}" \
+        "''${XDG_STATE_HOME:-${config.user.home}/.local/state}/nix/profile" \
+        "${config.user.home}/.nix-profile"; do
+        if [[ -e "$_nod_profile_dir/manifest.json" ]]; then
+          _nod_has_manifest=1
+          break
+        fi
+      done
+      unset _nod_profile_dir
+
+      if [[ "$_nod_has_manifest" -eq 1 ]]; then
         # manual removal and installation as two non-atomical steps is required
         # because of https://github.com/NixOS/nix/issues/6349
 
@@ -61,6 +73,7 @@ in
       else
         $DRY_RUN_CMD nix-env --install ${cfg.path}
       fi
+      unset _nod_has_manifest
     '';
 
     environment = {

@@ -25,18 +25,48 @@ let
       [ -n "$__NOD_SESS_INIT_SOURCED" ] && return
       export __NOD_SESS_INIT_SOURCED=1
 
-      . "${config.user.home}/.nix-profile/etc/profile.d/nix.sh"
+      _nod_profile_dir=""
+      for _nod_candidate in \
+        "${config.nix.profileDir}" \
+        "''${XDG_STATE_HOME:-${config.user.home}/.local/state}/nix/profile" \
+        "${config.user.home}/.nix-profile"; do
+        if [ -e "$_nod_candidate/etc/profile.d/nix.sh" ]; then
+          _nod_profile_dir="$_nod_candidate"
+          break
+        fi
+      done
+      unset _nod_candidate
 
-      # workaround for nix 2.4, see https://github.com/NixOS/nixpkgs/issues/149791
-      ${addToNixPath "${config.user.home}/.nix-defexpr/channels"}
-      # Workaround for https://github.com/NixOS/nix/issues/1865
-      ${addToNixPath "nixpkgs=${config.user.home}/.nix-defexpr/channels/nixpkgs/"}
+      if [ -n "$_nod_profile_dir" ]; then
+        . "$_nod_profile_dir/etc/profile.d/nix.sh"
+      fi
+
+      _nod_channels_dir=""
+      for _nod_candidate in \
+        "${config.nix.defexprDir}/channels" \
+        "''${XDG_STATE_HOME:-${config.user.home}/.local/state}/nix/defexpr/channels" \
+        "${config.user.home}/.nix-defexpr/channels"; do
+        if [ -d "$_nod_candidate" ]; then
+          _nod_channels_dir="$_nod_candidate"
+          break
+        fi
+      done
+      unset _nod_candidate
+
+      if [ -n "$_nod_channels_dir" ]; then
+        # workaround for nix 2.4, see https://github.com/NixOS/nixpkgs/issues/149791
+        ${addToNixPath "$_nod_channels_dir"}
+        # Workaround for https://github.com/NixOS/nix/issues/1865
+        ${addToNixPath "nixpkgs=$_nod_channels_dir/nixpkgs/"}
+      fi
+      unset _nod_channels_dir
 
       ${optionalString (config.home-manager.config != null) ''
-        if [ -e "${config.user.home}/.nix-profile/etc/profile.d/hm-session-vars.sh" ]; then
-          . "${config.user.home}/.nix-profile/etc/profile.d/hm-session-vars.sh"
+        if [ -n "$_nod_profile_dir" ] && [ -e "$_nod_profile_dir/etc/profile.d/hm-session-vars.sh" ]; then
+          . "$_nod_profile_dir/etc/profile.d/hm-session-vars.sh"
         fi
       ''}
+      unset _nod_profile_dir
 
       ${exportAll cfg.sessionVariables}
     '';

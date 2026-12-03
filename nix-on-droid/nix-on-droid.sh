@@ -101,10 +101,9 @@ function doSwitch() {
     fi
 
     echo "Building activation package..."
-    nixActivationPackage build --no-link
+    generationDir="$(nixActivationPackage build --no-link --print-out-paths)"
 
     echo "Executing activation script..."
-    generationDir="$(nixActivationPackage path-info)"
 
     "${generationDir}/activate"
 }

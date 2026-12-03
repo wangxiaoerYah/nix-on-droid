@@ -19,6 +19,22 @@ writeText "login-inner" ''
 
   set -eo pipefail
 
+  source_session_init() {
+    for _nod_profile_dir in \
+      "${config.nix.profileDir}" \
+      "''${XDG_STATE_HOME:-${config.user.home}/.local/state}/nix/profile" \
+      "${config.user.home}/.nix-profile"; do
+      if [ -e "$_nod_profile_dir/etc/profile.d/nix-on-droid-session-init.sh" ]; then
+        . "$_nod_profile_dir/etc/profile.d/nix-on-droid-session-init.sh"
+        unset _nod_profile_dir
+        return 0
+      fi
+    done
+    unset _nod_profile_dir
+    echo "Warning: nix-on-droid-session-init.sh not found in any profile directory." >&2
+    return 1
+  }
+
   ${lib.optionalString (config.environment.motd != null) ''
     if [ "$#" -eq 0 ]; then  # if script is called from within Nix-on-Droid app
       echo "${lib.removeSuffix "\n" config.environment.motd}"
@@ -71,7 +87,7 @@ writeText "login-inner" ''
         ${nixCmd} build --no-link --file "<nix-on-droid>" nix-on-droid
         $(${nixCmd} path-info --file "<nix-on-droid>" nix-on-droid)/bin/nix-on-droid switch --file $DEFAULT_CONFIG
 
-        . "${config.user.home}/.nix-profile/etc/profile.d/nix-on-droid-session-init.sh"
+        source_session_init
 
         echo "Copying default Nix-on-Droid config..."
         mkdir --parents $HOME/.config/nixpkgs
@@ -114,7 +130,7 @@ writeText "login-inner" ''
         echo "Installing first Nix-on-Droid generation..."
         ${nixCmd} run ${config.build.flake.nix-on-droid} -- switch --flake ${config.user.home}/.config/nix-on-droid
 
-        . "${config.user.home}/.nix-profile/etc/profile.d/nix-on-droid-session-init.sh"
+        source_session_init
 
       fi
 
@@ -141,7 +157,7 @@ writeText "login-inner" ''
     fi
   ''}
 
-  . "${config.user.home}/.nix-profile/etc/profile.d/nix-on-droid-session-init.sh"
+  source_session_init
 
   ${lib.optionalString config.build.initialBuild ''
     exec /usr/bin/env bash  # otherwise it'll be a limited bash that came with Nix

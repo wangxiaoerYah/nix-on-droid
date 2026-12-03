@@ -1,11 +1,11 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
-{
-  stdenv,
-  fetchurl,
-  talloc,
-  static ? true,
-  outputBinaryName ? "proot-static",
+{ stdenv
+, fetchurl
+, talloc
+, static ? true
+, outputBinaryName ? "proot-static"
+,
 }:
 
 stdenv.mkDerivation rec {
@@ -44,6 +44,7 @@ stdenv.mkDerivation rec {
   ];
   CFLAGS = [
     "-O3"
+    "-DNDEBUG"
     "-I../fake-ashmem"
   ]
   ++ (if static then [ "-static" ] else [ ]);

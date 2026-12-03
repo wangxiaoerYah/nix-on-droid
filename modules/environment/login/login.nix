@@ -3,7 +3,7 @@
 { config, writeScript, writeText }:
 
 let
-  inherit (config.build) installationDir extraProotOptions;
+  inherit (config.build) installationDir extraProotOptions prootSysvipc;
   fakeProcStat = writeText "fakeProcStat" ''
     btime 0
   '';
@@ -22,15 +22,17 @@ writeScript "login" ''
   export PROOT_TMP_DIR=${installationDir}/tmp
   export PROOT_L2S_DIR=${installationDir}/.l2s
 
-  if ! /system/bin/pgrep proot-static > /dev/null; then
-    if test -e ${installationDir}/bin/.proot-static.new; then
-      echo "Installing new proot-static..."
-      /system/bin/mv ${installationDir}/bin/.proot-static.new ${installationDir}/bin/proot-static
-    fi
+  if [ -e ${installationDir}/bin/.proot-static.new ] || [ -e ${installationDir}/usr/lib/.login-inner.new ]; then
+    if ! /system/bin/pgrep proot-static > /dev/null; then
+      if test -e ${installationDir}/bin/.proot-static.new; then
+        echo "Installing new proot-static..."
+        /system/bin/mv ${installationDir}/bin/.proot-static.new ${installationDir}/bin/proot-static
+      fi
 
-    if test -e ${installationDir}/usr/lib/.login-inner.new; then
-      echo "Installing new login-inner..."
-      /system/bin/mv ${installationDir}/usr/lib/.login-inner.new ${installationDir}/usr/lib/login-inner
+      if test -e ${installationDir}/usr/lib/.login-inner.new; then
+        echo "Installing new login-inner..."
+        /system/bin/mv ${installationDir}/usr/lib/.login-inner.new ${installationDir}/usr/lib/login-inner
+      fi
     fi
   fi
 
@@ -57,7 +59,7 @@ writeScript "login" ''
     $BIND_PROC_UPTIME \
     -b /:/android \
     --link2symlink \
-    --sysvipc \
+    ${if prootSysvipc then "--sysvipc" else ""} \
     ${builtins.concatStringsSep " " extraProotOptions} \
     ${installationDir}/bin/sh ${installationDir}/usr/lib/login-inner "$@"
 ''
