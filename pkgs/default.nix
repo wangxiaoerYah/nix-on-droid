@@ -1,12 +1,14 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
-{
-  nixpkgs,
-  system, # system to compile for, user-facing name of targetSystem
-  _nativeSystem ? null, # system to cross-compile from, see flake.nix
-  nixOnDroidChannelURL ? null,
-  nixpkgsChannelURL ? null,
-  nixOnDroidFlakeURL ? null,
+{ nixpkgs
+, system
+, # system to compile for, user-facing name of targetSystem
+  _nativeSystem ? null
+, # system to cross-compile from, see flake.nix
+  nixOnDroidChannelURL ? null
+, nixpkgsChannelURL ? null
+, nixOnDroidFlakeURL ? null
+,
 }:
 
 let

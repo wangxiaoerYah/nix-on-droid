@@ -1,9 +1,9 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
-{
-  stdenv,
-  fetchurl,
-  cmake,
+{ stdenv
+, fetchurl
+, cmake
+,
 }:
 
 let

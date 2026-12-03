@@ -1,13 +1,13 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
-{
-  stdenv,
-  fetchurl,
-  autoreconfHook,
-  makeWrapper,
-  gnused,
-  getopt,
-  termux-am,
+{ stdenv
+, fetchurl
+, autoreconfHook
+, makeWrapper
+, gnused
+, getopt
+, termux-am
+,
 }:
 
 stdenv.mkDerivation rec {

@@ -3,5 +3,5 @@
 { pkgs ? import <nixpkgs> { } }:
 
 rec {
-  nix-on-droid = pkgs.callPackage ./nix-on-droid { };
+  nix-on-droid = pkgs.callPackage ./pkgs/nix-on-droid { };
 }

@@ -92,7 +92,7 @@ in
 
       # 由 flake 的 lib.nixOnDroidConfiguration 注入 prootTermux-<arch> derivation；
       # 不保留硬编码 store 路径，switch 时自动 build/substitute，实现滚动升级。
-      prootStatic = prootStatic;
+      inherit prootStatic;
     };
 
   };

@@ -9,14 +9,14 @@ let
     name = "nixpkgs-crosscompilation-patched";
     src = nixpkgs;
     patches = [
-      ./compiler-rt.patch
-      ./compiler-rt-nolibc.patch
-      ./libunwind.patch
+      ./patches/compiler-rt.patch
+      ./patches/compiler-rt-nolibc.patch
+      ./patches/libunwind.patch
     ];
   };
   pkgsCross = import pkgsCross-patched args;
 in
 pkgsCross
-// {
+  // {
   patchedNixpkgs = pkgsCross-patched;
 }
