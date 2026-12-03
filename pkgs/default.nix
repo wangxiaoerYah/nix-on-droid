@@ -79,7 +79,6 @@ let
     bootstrapZip = callPackage ./bootstrap-zip.nix { };
     prootTermux = callPackage ./cross-compiling/proot-termux.nix { };
     tallocStatic = callPackage ./cross-compiling/talloc-static.nix { };
-    nixpkgsCrossPatched = (callPackage ./cross-compiling/cross-pkgs.nix { }).patchedNixpkgs;
   };
 in
 
