@@ -1,11 +1,11 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
-{
-  stdenv,
-  fetchFromGitHub,
-  talloc,
-  static ? true,
-  outputBinaryName ? "proot-static",
+{ stdenv
+, fetchFromGitHub
+, talloc
+, static ? true
+, outputBinaryName ? "proot-static"
+,
 }:
 
 stdenv.mkDerivation {

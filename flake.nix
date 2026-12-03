@@ -29,14 +29,14 @@
   };
 
   outputs =
-    {
-      self,
-      nixpkgs,
-      nixpkgs-for-bootstrap,
-      home-manager,
-      nix-formatter-pack,
-      nmd,
-      nixpkgs-docs,
+    { self
+    , nixpkgs
+    , nixpkgs-for-bootstrap
+    , home-manager
+    , nix-formatter-pack
+    , nmd
+    , nixpkgs-docs
+    ,
     }:
     let
       forEachSystem = nixpkgs.lib.genAttrs [
@@ -84,26 +84,34 @@
       );
 
       lib.nixOnDroidConfiguration =
-        {
-          pkgs,
-          modules ? [ ],
-          extraSpecialArgs ? { },
-          home-manager-path ? home-manager.outPath,
-          # deprecated:
-          config ? null,
-          extraModules ? null,
-          system ? null, # pkgs.stdenv.hostPlatform.system is used to detect user's arch
+        { pkgs
+        , modules ? [ ]
+        , extraSpecialArgs ? { }
+        , home-manager-path ? home-manager.outPath
+        , # deprecated:
+          config ? null
+        , extraModules ? null
+        , system ? null
+        , # pkgs.stdenv.hostPlatform.system is used to detect user's arch
         }:
+        let
+          targetSystem = pkgs.stdenv.hostPlatform.system;
+          arch = pkgs.lib.removeSuffix "-linux" targetSystem;
+          # 用 derivation 而不是硬编码 store 路径：activation 会把它当真实依赖，
+          # switch 时自动 build/substitute，实现 proot 滚动升级。
+          prootStatic = self.packages.${targetSystem}."prootTermux-${arch}";
+        in
         if
-          !(builtins.elem pkgs.stdenv.hostPlatform.system [
+          !(builtins.elem targetSystem [
             "aarch64-linux"
             "x86_64-linux"
           ])
         then
-          throw (
-            "${pkgs.stdenv.hostPlatform.system} is not supported; aarch64-linux / x86_64-linux "
-            + "are the only currently supported system types"
-          )
+          throw
+            (
+              "${targetSystem} is not supported; aarch64-linux / x86_64-linux "
+              + "are the only currently supported system types"
+            )
         else
           pkgs.lib.throwIf (config != null || extraModules != null || system != null)
             ''
@@ -121,8 +129,11 @@
             ''
             (
               import ./modules {
-                targetSystem = pkgs.stdenv.hostPlatform.system; # system to cross-compile to
-                inherit extraSpecialArgs home-manager-path pkgs;
+                inherit targetSystem home-manager-path pkgs;
+                extraSpecialArgs = {
+                  inherit prootStatic;
+                }
+                // extraSpecialArgs;
                 config.imports = modules;
                 isFlake = true;
               }
@@ -135,9 +146,11 @@
         let
           flattenArch =
             arch: derivationAttrset:
-            nixpkgs.lib.attrsets.mapAttrs' (
-              name: drv: nixpkgs.lib.attrsets.nameValuePair (name + "-" + arch) drv
-            ) derivationAttrset;
+            nixpkgs.lib.attrsets.mapAttrs'
+              (
+                name: drv: nixpkgs.lib.attrsets.nameValuePair (name + "-" + arch) drv
+              )
+              derivationAttrset;
           perArchCustomPkgs =
             arch:
             flattenArch arch
