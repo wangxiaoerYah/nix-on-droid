@@ -73,6 +73,8 @@ pkgsCross.stdenv.mkDerivation rec {
     mkdir -p $out/lib $out/include
     ${pkgsCross.stdenv.cc.targetPrefix}ar q $out/lib/libtalloc.a \
         bin/default/talloc.c.[0-9]*.o
+    find bin/default -path '*replace*' -name '*.o' -exec \
+      ${pkgsCross.stdenv.cc.targetPrefix}ar q $out/lib/libtalloc.a {} +
     cp talloc.h $out/include/
   '';
 }
