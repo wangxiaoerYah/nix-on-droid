@@ -1,6 +1,13 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
-{ config, lib, pkgs, initialPackageInfo, targetSystem, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  initialPackageInfo,
+  targetSystem,
+  ...
+}:
 
 with lib;
 
@@ -45,7 +52,6 @@ in
 
   };
 
-
   ###### implementation
 
   config = {
@@ -87,8 +93,8 @@ in
       prootStatic =
         let
           crossCompiledPaths = {
-            aarch64-linux = "/nix/store/lgxaqq8xv3kzv70c5ix2gasyx9x2964b-proot-termux-static-aarch64-unknown-linux-android-unstable-2026-10-24";
-            x86_64-linux = "/nix/store/f9j74xsdfzll2v1r8kfzp34cism96sr4-proot-termux-static-x86_64-unknown-linux-android-unstable-2026-10-24";
+            aarch64-linux = "/nix/store/nnzlrz6qql6pinw26pvhac6p8hknvx2v-proot-termux-static-aarch64-unknown-linux-android-unstable-2026-11-24";
+            x86_64-linux = "/nix/store/kfipf5v4sqg0243qxs89dzsl3gqvirrs-proot-termux-static-x86_64-unknown-linux-android-unstable-2026-11-24";
           };
         in
         "${crossCompiledPaths.${targetSystem}}";

@@ -1,21 +1,22 @@
 # Copyright (c) 2019-2024, see AUTHORS. Licensed under MIT License, see LICENSE.
 
-{ stdenv
-, fetchFromGitHub
-, talloc
-, static ? true
-, outputBinaryName ? "proot-static"
+{
+  stdenv,
+  fetchFromGitHub,
+  talloc,
+  static ? true,
+  outputBinaryName ? "proot-static",
 }:
 
 stdenv.mkDerivation {
   pname = "proot-termux";
-  version = "unstable-2026-10-24";
+  version = "unstable-2026-11-24";
 
   src = fetchFromGitHub {
     repo = "proot";
     owner = "termux";
-    rev = "b27d81a68d765f3462e807f4a14e01a03f8e89ea";
-    hash = "sha256-774IrlPynkI/t5368ftLCDknwpKxPipAu0JB3JC2j8c=";
+    rev = "c0b2d098469a64a88c0a7e240b1a1dc252988cdb";
+    hash = "sha256-lJFKbh5yTBZuXEkvb/dwWI1YtWnvUjNmvE4QEZ2DLfE=";
   };
 
   # ashmem.h is rather small, our needs are even smaller, so just define these:
@@ -37,9 +38,15 @@ stdenv.mkDerivation {
   '';
   buildInputs = [ talloc ];
   patches = [ ./detranslate-empty.patch ];
-  makeFlags = [ "-Csrc" "V=1" ];
-  CFLAGS = [ "-O3" "-I../fake-ashmem" ] ++
-    (if static then [ "-static" ] else [ ]);
+  makeFlags = [
+    "-Csrc"
+    "V=1"
+  ];
+  CFLAGS = [
+    "-O3"
+    "-I../fake-ashmem"
+  ]
+  ++ (if static then [ "-static" ] else [ ]);
   LDFLAGS = if static then [ "-static" ] else [ ];
   preInstall = "${stdenv.cc.targetPrefix}strip src/proot";
   installPhase = "install -D -m 0755 src/proot $out/bin/${outputBinaryName}";
