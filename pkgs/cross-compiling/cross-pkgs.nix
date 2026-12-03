@@ -10,6 +10,7 @@ let
     src = nixpkgs;
     patches = [
       ./compiler-rt.patch
+      ./compiler-rt-nolibc.patch
       ./libunwind.patch
     ];
   };

@@ -2,8 +2,7 @@
 
 {
   lib,
-  config,
-  system,
+  stdenv,
   targetSystem,
 }:
 
@@ -11,7 +10,9 @@ let
   arch = lib.strings.removeSuffix "-linux" targetSystem;
 in
 {
-  inherit system;
+  localSystem = {
+    system = stdenv.hostPlatform.system;
+  };
 
   crossSystem = {
     config = "${arch}-unknown-linux-android";
